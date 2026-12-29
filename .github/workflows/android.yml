@@ -33,10 +33,6 @@ jobs:
       - name: Preparar Android SDK
         run: |
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
-          if [ -z "$SDKMANAGER" ]; then
-            echo "sdkmanager não encontrado"
-            exit 1
-          fi
           yes | "$SDKMANAGER" --licenses
           "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
@@ -52,14 +48,40 @@ jobs:
       - name: Sincronizar Capacitor
         run: npx cap sync android
 
+      - name: Configurar orientação horizontal
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          content = path.read_text()
+          pattern = r'<activity\b[^>]*android:name="\.MainActivity"[^>]*>'
+
+          match = re.search(pattern, content)
+          if not match:
+              raise SystemExit("MainActivity não encontrada no Manifest")
+
+          activity = match.group(0)
+          if "android:screenOrientation=" not in activity:
+              activity = activity[:-1] + ' android:screenOrientation="landscape">'
+              content = content[:match.start()] + activity + content[match.end():]
+
+          path.write_text(content)
+          PY
+
       - name: Construir APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Renomear instalador
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Phone-Monitor.apk
+
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Phone-Monitor-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Phone-Monitor
+          path: Phone-Monitor.apk
