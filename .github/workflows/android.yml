@@ -49,8 +49,10 @@ jobs:
           mkdir -p /tmp/phone-monitor-native
           cp android/app/src/main/java/com/tom/phonemonitor/*.java /tmp/phone-monitor-native/
 
-      - name: Criar projeto Android
-        run: npx cap add android
+      - name: Recriar projeto Android
+        run: |
+          rm -rf android
+          npx cap add android
 
       - name: Integrar arquivos nativos
         run: |
