@@ -4,150 +4,234 @@ import './style.css';
 const app = document.querySelector('#app');
 
 app.innerHTML = `
-  <header class="topbar">
-    <div>
-      <span class="eyebrow">ANDROID SYSTEM</span>
-      <h1>Phone Monitor</h1>
-    </div>
-    <div class="status">
-      <span class="status-dot"></span>
-      Interface ativa
-    </div>
-  </header>
-
-  <main>
-    <section class="welcome">
-      <p class="eyebrow">PAINEL DO DISPOSITIVO</p>
-      <h2>Seu aparelho,<br><span>em detalhes.</span></h2>
-      <p class="muted">Monitore informações do hardware e acompanhe o desempenho do sistema.</p>
-    </section>
-
-    <section class="section">
-      <div class="section-heading">
-        <h2>Monitoramento</h2>
-        <span class="tag">AO VIVO</span>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 48 48" fill="none">
+            <rect x="11" y="4" width="26" height="40" rx="6" stroke="currentColor" stroke-width="3"/>
+            <path d="M15 25h6l4-9 5 17 4-8h4" stroke="#35B8FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Phone <span>Monitor</span></h1>
+          <p>Monitoramento do dispositivo</p>
+        </div>
       </div>
+      <button class="settings-button" data-page="settings" aria-label="Configurações">⚙</button>
+    </header>
 
-      <div class="cards">
-        <article class="info-card">
-          <div class="card-icon">CPU</div>
-          <h3>Processador</h3>
-          <p id="cpu-info">Aguardando integração Android</p>
-          <span class="card-note">Modelo e frequência</span>
-        </article>
+    <main>
+      <section class="page active" id="page-home">
+        <div class="welcome">
+          <span class="eyebrow">PAINEL PRINCIPAL</span>
+          <h2>Desempenho do<br><span>seu Android.</span></h2>
+          <p>Acompanhe as informações do seu dispositivo.</p>
+        </div>
 
-        <article class="info-card">
-          <div class="card-icon">RAM</div>
-          <h3>Memória RAM</h3>
-          <p id="ram-info">Aguardando integração Android</p>
-          <span class="card-note">Uso e disponibilidade</span>
-        </article>
+        <div class="section-title">
+          <h3>Hardware</h3>
+          <span class="live-label"><i></i> MONITORAMENTO</span>
+        </div>
 
-        <article class="info-card">
-          <div class="card-icon">GPU</div>
-          <h3>Gráficos</h3>
-          <p id="gpu-info">Aguardando integração Android</p>
-          <span class="card-note">Informações da GPU</span>
-        </article>
+        <div class="hardware-grid">
+          <article class="hardware-card cpu">
+            <div class="meter-icon">CPU</div>
+            <div class="meter-content">
+              <h4>Processador</h4>
+              <strong id="cpu-info">--</strong>
+              <small>Dados aguardando integração</small>
+            </div>
+          </article>
 
-        <article class="info-card">
-          <div class="card-icon">BAT</div>
-          <h3>Bateria</h3>
-          <p id="battery-info">Consultando...</p>
-          <span class="card-note">Nível da bateria</span>
-        </article>
+          <article class="hardware-card gpu">
+            <div class="meter-icon">GPU</div>
+            <div class="meter-content">
+              <h4>Gráficos</h4>
+              <strong id="gpu-info">--</strong>
+              <small>Dados aguardando integração</small>
+            </div>
+          </article>
 
-        <article class="info-card">
-          <div class="card-icon">ROM</div>
-          <h3>Armazenamento</h3>
-          <p id="storage-info">Aguardando integração Android</p>
-          <span class="card-note">Espaço disponível</span>
-        </article>
+          <article class="hardware-card ram">
+            <div class="meter-icon">RAM</div>
+            <div class="meter-content">
+              <h4>Memória</h4>
+              <strong id="ram-info">--</strong>
+              <small>Dados aguardando integração</small>
+            </div>
+          </article>
 
-        <article class="info-card">
-          <div class="card-icon">SYS</div>
-          <h3>Sistema</h3>
-          <p id="system-info">Verificando...</p>
-          <span class="card-note">Versão e dispositivo</span>
-        </article>
-      </div>
-    </section>
+          <article class="hardware-card storage">
+            <div class="meter-icon">ROM</div>
+            <div class="meter-content">
+              <h4>Armazenamento</h4>
+              <strong id="storage-info">--</strong>
+              <small>Dados aguardando integração</small>
+            </div>
+          </article>
+        </div>
 
-    <section class="section booster">
-      <div>
-        <span class="eyebrow">DESEMPENHO</span>
-        <h2>Game Booster</h2>
-        <p class="muted">Ferramentas para acompanhar o desempenho durante os jogos.</p>
-      </div>
-      <button id="booster-button">Abrir ferramentas</button>
-      <p id="booster-message" class="card-note"></p>
-    </section>
+        <section class="floating-section">
+          <div class="floating-symbol">▣</div>
+          <div class="floating-description">
+            <h3>Janela flutuante</h3>
+            <p>Acesse informações sobre outros aplicativos.</p>
+          </div>
+          <button id="floating-button" class="primary-button">Iniciar</button>
+        </section>
 
-    <section class="section">
-      <h2>Sobre o dispositivo</h2>
-      <div class="device-panel">
-        <p>Modelo: <strong id="device-model">Consultando...</strong></p>
-        <p>Plataforma: <strong>Android</strong></p>
-        <p>Dados nativos: <strong id="native-status">Aguardando integração</strong></p>
-      </div>
-    </section>
-  </main>
+        <div class="section-title device-heading">
+          <h3>Seu dispositivo</h3>
+        </div>
 
-  <footer>Dev: tom</footer>
+        <section class="device-card">
+          <div class="device-item">
+            <span class="device-symbol">▣</span>
+            <div>
+              <small>Modelo</small>
+              <strong id="device-model">Consultando...</strong>
+            </div>
+          </div>
+          <div class="device-item">
+            <span class="device-symbol green">◉</span>
+            <div>
+              <small>Sistema</small>
+              <strong id="system-info">Android</strong>
+            </div>
+          </div>
+          <div class="device-item">
+            <span class="device-symbol purple">ϟ</span>
+            <div>
+              <small>Bateria</small>
+              <strong id="battery-info">Consultando...</strong>
+            </div>
+          </div>
+        </section>
+      </section>
 
-  <button class="edge-handle" id="edge-handle" aria-label="Abrir painel Phone Monitor"></button>
+      <section class="page" id="page-graphs">
+        <div class="page-heading">
+          <span class="eyebrow">ANÁLISE</span>
+          <h2>Gráficos</h2>
+          <p>Acompanhe o desempenho do aparelho.</p>
+        </div>
+        <div class="empty-card">
+          <div class="empty-icon">▥</div>
+          <h3>Gráficos de desempenho</h3>
+          <p>Os gráficos serão ativados quando a integração nativa estiver pronta.</p>
+        </div>
+      </section>
 
-  <aside class="floating-panel" id="floating-panel" aria-hidden="true">
-    <button class="close-panel" id="close-panel" aria-label="Fechar painel">×</button>
-    <span class="eyebrow">PHONE MONITOR</span>
-    <h2>Painel rápido</h2>
-    <p>O painel flutuante nativo será integrado na próxima etapa.</p>
-  </aside>
+      <section class="page" id="page-settings">
+        <div class="page-heading">
+          <span class="eyebrow">PERSONALIZAÇÃO</span>
+          <h2>Configurações</h2>
+          <p>Opções do Phone Monitor.</p>
+        </div>
+        <div class="settings-card">
+          <div>
+            <strong>Janela flutuante</strong>
+            <p>Atalho lateral sobre outros aplicativos.</p>
+          </div>
+          <span class="setting-status">Integração pendente</span>
+        </div>
+        <div class="settings-card">
+          <div>
+            <strong>Game Booster</strong>
+            <p>Ferramentas de acompanhamento de jogos.</p>
+          </div>
+          <span class="setting-status">Em desenvolvimento</span>
+        </div>
+      </section>
+
+      <section class="page" id="page-about">
+        <div class="page-heading">
+          <span class="eyebrow">INFORMAÇÕES</span>
+          <h2>Sobre</h2>
+        </div>
+        <div class="about-card">
+          <div class="large-logo">PM</div>
+          <h3>Phone Monitor</h3>
+          <p>Monitoramento de hardware e desempenho Android.</p>
+          <span class="version">Versão 1.0.0</span>
+          <div class="developer">Desenvolvido por <strong>tom</strong></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-button active" data-page="home">
+        <span>⌂</span><small>Início</small>
+      </button>
+      <button class="nav-button" data-page="graphs">
+        <span>▥</span><small>Gráficos</small>
+      </button>
+      <button class="nav-button" data-page="settings">
+        <span>⚙</span><small>Config.</small>
+      </button>
+      <button class="nav-button" data-page="about">
+        <span>ⓘ</span><small>Sobre</small>
+      </button>
+    </nav>
+
+    <footer>Dev: tom</footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
 `;
 
-const systemInfo = document.querySelector('#system-info');
-const deviceModel = document.querySelector('#device-model');
-const batteryInfo = document.querySelector('#battery-info');
-const nativeStatus = document.querySelector('#native-status');
+const pages = ['home', 'graphs', 'settings', 'about'];
 
-systemInfo.textContent = navigator.userAgent.includes('Android')
-  ? 'Android detectado'
-  : 'Prévia no navegador';
+function openPage(name) {
+  pages.forEach((page) => {
+    document.querySelector(`#page-${page}`).classList.toggle('active', page === name);
+  });
 
-deviceModel.textContent = navigator.userAgent;
-nativeStatus.textContent = 'Interface web carregada';
+  document.querySelectorAll('[data-page]').forEach((button) => {
+    button.classList.toggle('active', button.dataset.page === name);
+  });
+}
+
+document.querySelectorAll('[data-page]').forEach((button) => {
+  button.addEventListener('click', () => openPage(button.dataset.page));
+});
+
+const toast = document.querySelector('#toast');
+let toastTimeout;
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add('visible');
+
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => {
+    toast.classList.remove('visible');
+  }, 2600);
+}
+
+document.querySelector('#floating-button').addEventListener('click', () => {
+  showToast('A janela flutuante nativa será ativada na próxima etapa.');
+});
+
+document.querySelector('#device-model').textContent =
+  navigator.userAgent.includes('Android') ? 'Android detectado' : 'Prévia no navegador';
+
+document.querySelector('#system-info').textContent =
+  navigator.userAgent.includes('Android') ? 'Android' : 'Navegador';
 
 if ('getBattery' in navigator) {
   navigator.getBattery().then((battery) => {
     const updateBattery = () => {
-      batteryInfo.textContent = `${Math.round(battery.level * 100)}%`;
+      document.querySelector('#battery-info').textContent =
+        `${Math.round(battery.level * 100)}%`;
     };
 
     updateBattery();
     battery.addEventListener('levelchange', updateBattery);
   }).catch(() => {
-    batteryInfo.textContent = 'Indisponível';
+    document.querySelector('#battery-info').textContent = 'Indisponível';
   });
 } else {
-  batteryInfo.textContent = 'Disponível na integração nativa';
+  document.querySelector('#battery-info').textContent = 'Integração pendente';
 }
-
-const panel = document.querySelector('#floating-panel');
-
-function togglePanel(open) {
-  panel.classList.toggle('visible', open);
-  panel.setAttribute('aria-hidden', String(!open));
-}
-
-document.querySelector('#edge-handle').addEventListener('click', () => {
-  togglePanel(true);
-});
-
-document.querySelector('#close-panel').addEventListener('click', () => {
-  togglePanel(false);
-});
-
-document.querySelector('#booster-button').addEventListener('click', () => {
-  document.querySelector('#booster-message').textContent =
-    'As ferramentas nativas de desempenho serão integradas nas próximas etapas.';
-});
