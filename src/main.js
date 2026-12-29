@@ -79,9 +79,9 @@ app.innerHTML = `
           <div class="floating-symbol">▣</div>
           <div class="floating-description">
             <h3>Janela flutuante</h3>
-            <p>Integração nativa ainda pendente.</p>
+            <p>Atalho lateral sobre outros aplicativos.</p>
           </div>
-          <button id="floating-button" class="primary-button">Iniciar</button>
+          <button id="floating-button" class="primary-button">Ativar</button>
         </section>
 
         <div class="section-title device-heading">
@@ -96,6 +96,7 @@ app.innerHTML = `
               <strong id="device-model">Consultando...</strong>
             </div>
           </div>
+
           <div class="device-item">
             <span class="device-symbol green">◉</span>
             <div>
@@ -103,6 +104,7 @@ app.innerHTML = `
               <strong id="system-info">Consultando...</strong>
             </div>
           </div>
+
           <div class="device-item">
             <span class="device-symbol purple">ϟ</span>
             <div>
@@ -132,13 +134,15 @@ app.innerHTML = `
           <h2>Configurações</h2>
           <p>Opções do Phone Monitor.</p>
         </div>
+
         <div class="settings-card">
           <div>
             <strong>Janela flutuante</strong>
             <p>Atalho lateral sobre outros aplicativos.</p>
           </div>
-          <span class="setting-status">Pendente</span>
+          <span class="setting-status" id="floating-status">Desativada</span>
         </div>
+
         <div class="settings-card">
           <div>
             <strong>Game Booster</strong>
@@ -210,11 +214,46 @@ function showToast(message) {
   clearTimeout(toastTimeout);
   toastTimeout = setTimeout(() => {
     toast.classList.remove('visible');
-  }, 2600);
+  }, 3000);
 }
 
-document.querySelector('#floating-button').addEventListener('click', () => {
-  showToast('A janela flutuante ainda está em desenvolvimento.');
+let overlayActive = false;
+const floatingButton = document.querySelector('#floating-button');
+
+floatingButton.addEventListener('click', async () => {
+  floatingButton.disabled = true;
+
+  try {
+    if (!overlayActive) {
+      const result = await Hardware.startOverlay();
+
+      if (result.permissionRequired) {
+        showToast('Autorize a sobreposição e depois toque em Ativar novamente.');
+        return;
+      }
+
+      if (result.started) {
+        overlayActive = true;
+        floatingButton.textContent = 'Parar';
+        setText('floating-status', 'Ativa');
+        showToast('Atalho flutuante iniciado!');
+      }
+    } else {
+      const result = await Hardware.stopOverlay();
+
+      if (result.stopped) {
+        overlayActive = false;
+        floatingButton.textContent = 'Ativar';
+        setText('floating-status', 'Desativada');
+        showToast('Atalho flutuante encerrado.');
+      }
+    }
+  } catch (error) {
+    console.error('Erro na janela flutuante:', error);
+    showToast('Não foi possível iniciar. Verifique a permissão.');
+  } finally {
+    floatingButton.disabled = false;
+  }
 });
 
 function formatBytes(bytes) {
@@ -248,21 +287,14 @@ async function updateHardware() {
       `${formatBytes(info.ramUsed)} / ${formatBytes(info.ramTotal)}`
     );
 
-    setText(
-      'ram-detail',
-      `${formatBytes(info.ramAvailable)} disponíveis`
-    );
+    setText('ram-detail', `${formatBytes(info.ramAvailable)} disponíveis`);
 
     setText(
       'storage-info',
       `${formatBytes(info.storageUsed)} / ${formatBytes(info.storageTotal)}`
     );
 
-    setText(
-      'storage-detail',
-      `${formatBytes(info.storageFree)} livres`
-    );
-
+    setText('storage-detail', `${formatBytes(info.storageFree)} livres`);
     setText('device-model', `${info.manufacturer} ${info.model}`);
     setText('system-info', `Android ${info.androidVersion}`);
 
@@ -273,7 +305,6 @@ async function updateHardware() {
 
   } catch (error) {
     console.error('Erro ao consultar hardware:', error);
-
     setText('monitor-status', 'ERRO DE CONEXÃO');
     setText('cpu-info', 'Indisponível');
     setText('cpu-detail', 'Falha na integração nativa');
