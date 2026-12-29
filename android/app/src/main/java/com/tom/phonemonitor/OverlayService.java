@@ -1,6 +1,10 @@
 
 package com.tom.phonemonitor;
 
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
 import android.graphics.Color;
@@ -17,6 +21,9 @@ import android.widget.TextView;
 
 public class OverlayService extends Service {
 
+    private static final String CHANNEL_ID = "phone_monitor_overlay";
+    private static final int NOTIFICATION_ID = 1001;
+
     private WindowManager windowManager;
     private View handle;
     private View panel;
@@ -26,9 +33,54 @@ public class OverlayService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
-        createHandle();
+    }
+
+    private void createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel = new NotificationChannel(
+                CHANNEL_ID,
+                "Phone Monitor",
+                NotificationManager.IMPORTANCE_LOW
+            );
+            channel.setDescription("Mantém o painel flutuante ativo");
+
+            NotificationManager manager =
+                getSystemService(NotificationManager.class);
+
+            manager.createNotificationChannel(channel);
+        }
+    }
+
+    private void startNotification() {
+        createNotificationChannel();
+
+        Intent openIntent = new Intent(this, MainActivity.class);
+        PendingIntent pendingIntent = PendingIntent.getActivity(
+            this,
+            0,
+            openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
+        Notification notification = new Notification.Builder(this, CHANNEL_ID)
+            .setContentTitle("Phone Monitor ativo")
+            .setContentText("O atalho flutuante está disponível.")
+            .setSmallIcon(android.R.drawable.ic_menu_info_details)
+            .setContentIntent(pendingIntent)
+            .setOngoing(true)
+            .setCategory(Notification.CATEGORY_SERVICE)
+            .build();
+
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(
+                NOTIFICATION_ID,
+                notification,
+                android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+            );
+        } else {
+            startForeground(NOTIFICATION_ID, notification);
+        }
     }
 
     private int overlayType() {
@@ -39,6 +91,8 @@ public class OverlayService extends Service {
     }
 
     private void createHandle() {
+        if (handle != null) return;
+
         handle = new View(this);
 
         GradientDrawable shape = new GradientDrawable();
@@ -55,8 +109,6 @@ public class OverlayService extends Service {
         );
 
         handleParams.gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
-        handleParams.x = 0;
-        handleParams.y = 0;
 
         handle.setOnTouchListener(new View.OnTouchListener() {
             private float startX;
@@ -90,9 +142,7 @@ public class OverlayService extends Service {
                         return true;
 
                     case MotionEvent.ACTION_UP:
-                        if (!moved) {
-                            showPanel();
-                        }
+                        if (!moved) showPanel();
                         return true;
                 }
                 return false;
@@ -140,8 +190,10 @@ public class OverlayService extends Service {
         box.addView(close);
 
         close.setOnClickListener(v -> {
-            windowManager.removeView(panel);
-            panel = null;
+            if (panel != null) {
+                windowManager.removeView(panel);
+                panel = null;
+            }
         });
 
         panel = box;
@@ -159,23 +211,25 @@ public class OverlayService extends Service {
     }
 
     @Override
-    public void onDestroy() {
-        if (handle != null) {
-            windowManager.removeView(handle);
-            handle = null;
-        }
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        startNotification();
+        createHandle();
+        return START_STICKY;
+    }
 
+    @Override
+    public void onDestroy() {
         if (panel != null) {
             windowManager.removeView(panel);
             panel = null;
         }
 
-        super.onDestroy();
-    }
+        if (handle != null) {
+            windowManager.removeView(handle);
+            handle = null;
+        }
 
-    @Override
-    public int onStartCommand(Intent intent, int flags, int startId) {
-        return START_STICKY;
+        super.onDestroy();
     }
 
     @Override
