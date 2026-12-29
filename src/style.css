@@ -1,237 +1,527 @@
 
-import './style.css';
-
-const app = document.querySelector('#app');
-
-app.innerHTML = `
-  <div class="app-shell">
-    <header class="app-header">
-      <div class="brand">
-        <div class="brand-icon">
-          <svg viewBox="0 0 48 48" fill="none">
-            <rect x="11" y="4" width="26" height="40" rx="6" stroke="currentColor" stroke-width="3"/>
-            <path d="M15 25h6l4-9 5 17 4-8h4" stroke="#35B8FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div>
-          <h1>Phone <span>Monitor</span></h1>
-          <p>Monitoramento do dispositivo</p>
-        </div>
-      </div>
-      <button class="settings-button" data-page="settings" aria-label="Configurações">⚙</button>
-    </header>
-
-    <main>
-      <section class="page active" id="page-home">
-        <div class="welcome">
-          <span class="eyebrow">PAINEL PRINCIPAL</span>
-          <h2>Desempenho do<br><span>seu Android.</span></h2>
-          <p>Acompanhe as informações do seu dispositivo.</p>
-        </div>
-
-        <div class="section-title">
-          <h3>Hardware</h3>
-          <span class="live-label"><i></i> MONITORAMENTO</span>
-        </div>
-
-        <div class="hardware-grid">
-          <article class="hardware-card cpu">
-            <div class="meter-icon">CPU</div>
-            <div class="meter-content">
-              <h4>Processador</h4>
-              <strong id="cpu-info">--</strong>
-              <small>Dados aguardando integração</small>
-            </div>
-          </article>
-
-          <article class="hardware-card gpu">
-            <div class="meter-icon">GPU</div>
-            <div class="meter-content">
-              <h4>Gráficos</h4>
-              <strong id="gpu-info">--</strong>
-              <small>Dados aguardando integração</small>
-            </div>
-          </article>
-
-          <article class="hardware-card ram">
-            <div class="meter-icon">RAM</div>
-            <div class="meter-content">
-              <h4>Memória</h4>
-              <strong id="ram-info">--</strong>
-              <small>Dados aguardando integração</small>
-            </div>
-          </article>
-
-          <article class="hardware-card storage">
-            <div class="meter-icon">ROM</div>
-            <div class="meter-content">
-              <h4>Armazenamento</h4>
-              <strong id="storage-info">--</strong>
-              <small>Dados aguardando integração</small>
-            </div>
-          </article>
-        </div>
-
-        <section class="floating-section">
-          <div class="floating-symbol">▣</div>
-          <div class="floating-description">
-            <h3>Janela flutuante</h3>
-            <p>Acesse informações sobre outros aplicativos.</p>
-          </div>
-          <button id="floating-button" class="primary-button">Iniciar</button>
-        </section>
-
-        <div class="section-title device-heading">
-          <h3>Seu dispositivo</h3>
-        </div>
-
-        <section class="device-card">
-          <div class="device-item">
-            <span class="device-symbol">▣</span>
-            <div>
-              <small>Modelo</small>
-              <strong id="device-model">Consultando...</strong>
-            </div>
-          </div>
-          <div class="device-item">
-            <span class="device-symbol green">◉</span>
-            <div>
-              <small>Sistema</small>
-              <strong id="system-info">Android</strong>
-            </div>
-          </div>
-          <div class="device-item">
-            <span class="device-symbol purple">ϟ</span>
-            <div>
-              <small>Bateria</small>
-              <strong id="battery-info">Consultando...</strong>
-            </div>
-          </div>
-        </section>
-      </section>
-
-      <section class="page" id="page-graphs">
-        <div class="page-heading">
-          <span class="eyebrow">ANÁLISE</span>
-          <h2>Gráficos</h2>
-          <p>Acompanhe o desempenho do aparelho.</p>
-        </div>
-        <div class="empty-card">
-          <div class="empty-icon">▥</div>
-          <h3>Gráficos de desempenho</h3>
-          <p>Os gráficos serão ativados quando a integração nativa estiver pronta.</p>
-        </div>
-      </section>
-
-      <section class="page" id="page-settings">
-        <div class="page-heading">
-          <span class="eyebrow">PERSONALIZAÇÃO</span>
-          <h2>Configurações</h2>
-          <p>Opções do Phone Monitor.</p>
-        </div>
-        <div class="settings-card">
-          <div>
-            <strong>Janela flutuante</strong>
-            <p>Atalho lateral sobre outros aplicativos.</p>
-          </div>
-          <span class="setting-status">Integração pendente</span>
-        </div>
-        <div class="settings-card">
-          <div>
-            <strong>Game Booster</strong>
-            <p>Ferramentas de acompanhamento de jogos.</p>
-          </div>
-          <span class="setting-status">Em desenvolvimento</span>
-        </div>
-      </section>
-
-      <section class="page" id="page-about">
-        <div class="page-heading">
-          <span class="eyebrow">INFORMAÇÕES</span>
-          <h2>Sobre</h2>
-        </div>
-        <div class="about-card">
-          <div class="large-logo">PM</div>
-          <h3>Phone Monitor</h3>
-          <p>Monitoramento de hardware e desempenho Android.</p>
-          <span class="version">Versão 1.0.0</span>
-          <div class="developer">Desenvolvido por <strong>tom</strong></div>
-        </div>
-      </section>
-    </main>
-
-    <nav class="bottom-nav">
-      <button class="nav-button active" data-page="home">
-        <span>⌂</span><small>Início</small>
-      </button>
-      <button class="nav-button" data-page="graphs">
-        <span>▥</span><small>Gráficos</small>
-      </button>
-      <button class="nav-button" data-page="settings">
-        <span>⚙</span><small>Config.</small>
-      </button>
-      <button class="nav-button" data-page="about">
-        <span>ⓘ</span><small>Sobre</small>
-      </button>
-    </nav>
-
-    <footer>Dev: tom</footer>
-  </div>
-
-  <div class="toast" id="toast"></div>
-`;
-
-const pages = ['home', 'graphs', 'settings', 'about'];
-
-function openPage(name) {
-  pages.forEach((page) => {
-    document.querySelector(`#page-${page}`).classList.toggle('active', page === name);
-  });
-
-  document.querySelectorAll('[data-page]').forEach((button) => {
-    button.classList.toggle('active', button.dataset.page === name);
-  });
+:root {
+  font-family: Inter, Roboto, Arial, sans-serif;
+  color: #edf5ff;
+  background: #050b16;
+  font-synthesis: none;
+  color-scheme: dark;
 }
 
-document.querySelectorAll('[data-page]').forEach((button) => {
-  button.addEventListener('click', () => openPage(button.dataset.page));
-});
-
-const toast = document.querySelector('#toast');
-let toastTimeout;
-
-function showToast(message) {
-  toast.textContent = message;
-  toast.classList.add('visible');
-
-  clearTimeout(toastTimeout);
-  toastTimeout = setTimeout(() => {
-    toast.classList.remove('visible');
-  }, 2600);
+* {
+  box-sizing: border-box;
 }
 
-document.querySelector('#floating-button').addEventListener('click', () => {
-  showToast('A janela flutuante nativa será ativada na próxima etapa.');
-});
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 80% 0%, #102b59 0%, transparent 38%),
+    #050b16;
+}
 
-document.querySelector('#device-model').textContent =
-  navigator.userAgent.includes('Android') ? 'Android detectado' : 'Prévia no navegador';
+button {
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
 
-document.querySelector('#system-info').textContent =
-  navigator.userAgent.includes('Android') ? 'Android' : 'Navegador';
+.app-shell {
+  width: 100%;
+  max-width: 650px;
+  min-height: 100vh;
+  margin: auto;
+  padding: 25px 18px 110px;
+  position: relative;
+}
 
-if ('getBattery' in navigator) {
-  navigator.getBattery().then((battery) => {
-    const updateBattery = () => {
-      document.querySelector('#battery-info').textContent =
-        `${Math.round(battery.level * 100)}%`;
-    };
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 40px;
+}
 
-    updateBattery();
-    battery.addEventListener('levelchange', updateBattery);
-  }).catch(() => {
-    document.querySelector('#battery-info').textContent = 'Indisponível';
-  });
-} else {
-  document.querySelector('#battery-info').textContent = 'Integração pendente';
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.brand-icon {
+  width: 53px;
+  height: 53px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  color: #39baff;
+  background: linear-gradient(145deg, #123c70, #091b38);
+  border: 1px solid #2365a4;
+  box-shadow: 0 0 25px #087cda35;
+}
+
+.brand-icon svg {
+  width: 36px;
+  height: 36px;
+}
+
+.brand h1 {
+  font-size: 21px;
+  letter-spacing: -1px;
+  margin: 0 0 4px;
+}
+
+.brand h1 span {
+  color: #36b8ff;
+}
+
+.brand p {
+  color: #8296b2;
+  font-size: 10px;
+  margin: 0;
+}
+
+.settings-button {
+  width: 43px;
+  height: 43px;
+  border-radius: 13px;
+  border: 1px solid #1b3455;
+  background: #101d32;
+  color: #a9c5e8;
+  font-size: 23px;
+}
+
+.welcome {
+  margin-bottom: 31px;
+}
+
+.eyebrow {
+  display: block;
+  color: #36b8ff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.welcome h2,
+.page-heading h2 {
+  font-size: 34px;
+  line-height: 1.12;
+  letter-spacing: -1.5px;
+  margin: 0 0 11px;
+}
+
+.welcome h2 span {
+  color: #36b8ff;
+}
+
+.welcome p,
+.page-heading p {
+  color: #879bb7;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 13px;
+}
+
+.section-title h3 {
+  font-size: 16px;
+  margin: 0;
+}
+
+.live-label {
+  color: #7188a5;
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+
+.live-label i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: #39d69a;
+  border-radius: 50%;
+  margin-right: 5px;
+  box-shadow: 0 0 8px #39d69a;
+}
+
+.hardware-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  margin-bottom: 20px;
+}
+
+.hardware-card {
+  min-height: 125px;
+  padding: 14px 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #101f38, #0b1527);
+  border: 1px solid #1b3454;
+  box-shadow: 0 8px 25px #0002;
+  min-width: 0;
+}
+
+.meter-icon {
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #12365a;
+  color: #38baff;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.gpu .meter-icon {
+  color: #43e39b;
+  background: #103b32;
+}
+
+.ram .meter-icon {
+  color: #bd79ff;
+  background: #302047;
+}
+
+.storage .meter-icon {
+  color: #ffb33f;
+  background: #443019;
+}
+
+.meter-content {
+  min-width: 0;
+}
+
+.meter-content h4 {
+  font-size: 12px;
+  margin: 3px 0 12px;
+  color: #c8d8eb;
+}
+
+.meter-content strong {
+  display: block;
+  color: #f0f6ff;
+  font-size: 19px;
+  margin-bottom: 7px;
+  overflow-wrap: anywhere;
+}
+
+.meter-content small {
+  display: block;
+  color: #7389a6;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.floating-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 13px;
+  border: 1px solid #1768b4;
+  border-radius: 17px;
+  background: linear-gradient(110deg, #10294a, #0b1830);
+  box-shadow: 0 0 22px #087cda19;
+}
+
+.floating-symbol {
+  font-size: 29px;
+  color: #49baff;
+}
+
+.floating-description {
+  flex: 1;
+  min-width: 0;
+}
+
+.floating-description h3 {
+  font-size: 12px;
+  margin: 0 0 6px;
+}
+
+.floating-description p {
+  color: #8298b6;
+  font-size: 9px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.primary-button {
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 11px;
+  color: #041426;
+  background: linear-gradient(135deg, #46c2ff, #1686ed);
+  font-size: 11px;
+  font-weight: 900;
+  box-shadow: 0 5px 18px #087cda40;
+}
+
+.device-heading {
+  margin-top: 29px;
+}
+
+.device-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 17px 12px;
+  padding: 17px;
+  border-radius: 17px;
+  background: #101c30;
+  border: 1px solid #1c304d;
+}
+
+.device-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.device-symbol {
+  color: #38baff;
+  font-size: 23px;
+}
+
+.device-symbol.green {
+  color: #42d99b;
+}
+
+.device-symbol.purple {
+  color: #b77aff;
+}
+
+.device-item div {
+  min-width: 0;
+}
+
+.device-item small {
+  display: block;
+  color: #788eaa;
+  font-size: 9px;
+  margin-bottom: 5px;
+}
+
+.device-item strong {
+  display: block;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.page {
+  display: none;
+  min-height: 55vh;
+}
+
+.page.active {
+  display: block;
+  animation: appear 0.2s ease;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-heading {
+  margin: 15px 0 27px;
+}
+
+.page-heading h2 {
+  font-size: 31px;
+}
+
+.empty-card,
+.settings-card,
+.about-card {
+  padding: 20px;
+  border: 1px solid #1c3453;
+  border-radius: 17px;
+  background: #101c30;
+  margin-bottom: 13px;
+}
+
+.empty-icon {
+  color: #43baff;
+  font-size: 35px;
+  margin-bottom: 15px;
+}
+
+.empty-card h3,
+.about-card h3 {
+  font-size: 16px;
+}
+
+.empty-card p,
+.settings-card p,
+.about-card p {
+  color: #879bb7;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-bottom: 0;
+}
+
+.settings-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.settings-card strong {
+  font-size: 13px;
+}
+
+.setting-status {
+  color: #55baff;
+  font-size: 9px;
+  text-align: right;
+}
+
+.about-card {
+  text-align: center;
+  padding: 35px 20px;
+}
+
+.large-logo {
+  width: 75px;
+  height: 75px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 20px;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #1769aa, #0b2446);
+  color: #fff;
+  font-size: 23px;
+  font-weight: 900;
+  box-shadow: 0 0 30px #1686ed45;
+}
+
+.version {
+  display: block;
+  margin: 18px 0;
+  color: #55baff;
+  font-size: 11px;
+}
+
+.developer {
+  padding-top: 15px;
+  border-top: 1px solid #20354e;
+  color: #879bb7;
+  font-size: 11px;
+}
+
+.developer strong {
+  color: #43baff;
+}
+
+.bottom-nav {
+  position: fixed;
+  z-index: 10;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 650px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
+  background: #0c1729f5;
+  border-top: 1px solid #1b3453;
+  backdrop-filter: blur(15px);
+}
+
+.nav-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 2px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #758ba8;
+}
+
+.nav-button span {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.nav-button small {
+  font-size: 9px;
+}
+
+.nav-button.active {
+  color: #45baff;
+  background: #153457;
+}
+
+footer {
+  margin-top: 25px;
+  text-align: center;
+  color: #60758f;
+  font-size: 10px;
+}
+
+.toast {
+  position: fixed;
+  z-index: 30;
+  bottom: 90px;
+  left: 50%;
+  transform: translate(-50%, 15px);
+  width: max-content;
+  max-width: calc(100% - 35px);
+  padding: 12px 17px;
+  border: 1px solid #28649a;
+  border-radius: 12px;
+  background: #132a46;
+  color: #e8f5ff;
+  font-size: 11px;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.2s ease;
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (max-width: 370px) {
+  .app-shell {
+    padding-left: 13px;
+    padding-right: 13px;
+  }
+
+  .hardware-card {
+    padding: 11px 9px;
+    gap: 8px;
+  }
+
+  .meter-icon {
+    width: 33px;
+    height: 33px;
+    font-size: 9px;
+  }
+
+  .meter-content strong {
+    font-size: 16px;
+  }
 }
