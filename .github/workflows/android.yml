@@ -44,15 +44,16 @@ jobs:
       - name: Construir interface
         run: npm run build
 
-      - name: Criar Android e integrar hardware
+      - name: Preservar arquivos nativos
         run: |
           mkdir -p /tmp/phone-monitor-native
-          cp android/app/src/main/java/com/tom/phonemonitor/HardwarePlugin.java /tmp/phone-monitor-native/
-          cp android/app/src/main/java/com/tom/phonemonitor/MainActivity.java /tmp/phone-monitor-native/
+          cp android/app/src/main/java/com/tom/phonemonitor/*.java /tmp/phone-monitor-native/
 
-          rm -rf android
-          npx cap add android
+      - name: Criar projeto Android
+        run: npx cap add android
 
+      - name: Integrar arquivos nativos
+        run: |
           DEST="android/app/src/main/java/com/tom/phonemonitor"
           mkdir -p "$DEST"
           cp /tmp/phone-monitor-native/*.java "$DEST/"
@@ -63,10 +64,7 @@ jobs:
           cp phone-monitor-icon.png assets/icon.png
           npx capacitor-assets generate --android --iconBackgroundColor '#080e18' --iconBackgroundColorDark '#080e18'
 
-      - name: Sincronizar Capacitor
-        run: npx cap sync android
-
-      - name: Configurar orientação horizontal
+      - name: Configurar permissão e serviço flutuante
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -74,9 +72,22 @@ jobs:
 
           path = Path("android/app/src/main/AndroidManifest.xml")
           content = path.read_text()
+
+          permission = '<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />'
+          if permission not in content:
+              content = content.replace('<application', permission + '\n    <application', 1)
+
+          service = '''
+              <service
+                  android:name="com.tom.phonemonitor.OverlayService"
+                  android:exported="false"
+                  android:stopWithTask="false" />
+          '''
+          if "OverlayService" not in content:
+              content = content.replace('</application>', service + '\n    </application>', 1)
+
           pattern = r'<activity\b[^>]*android:name="\.MainActivity"[^>]*>'
           match = re.search(pattern, content)
-
           if not match:
               raise SystemExit("MainActivity não encontrada")
 
@@ -87,6 +98,9 @@ jobs:
 
           path.write_text(content)
           PY
+
+      - name: Sincronizar Capacitor
+        run: npx cap sync android
 
       - name: Construir APK
         run: |
