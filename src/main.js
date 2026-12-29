@@ -1,5 +1,8 @@
 
 import './style.css';
+import { registerPlugin } from '@capacitor/core';
+
+const Hardware = registerPlugin('Hardware');
 
 const app = document.querySelector('#app');
 
@@ -31,7 +34,7 @@ app.innerHTML = `
 
         <div class="section-title">
           <h3>Hardware</h3>
-          <span class="live-label"><i></i> MONITORAMENTO</span>
+          <span class="live-label"><i></i> <span id="monitor-status">CONECTANDO</span></span>
         </div>
 
         <div class="hardware-grid">
@@ -39,8 +42,8 @@ app.innerHTML = `
             <div class="meter-icon">CPU</div>
             <div class="meter-content">
               <h4>Processador</h4>
-              <strong id="cpu-info">--</strong>
-              <small>Dados aguardando integração</small>
+              <strong id="cpu-info">Consultando...</strong>
+              <small id="cpu-detail">Aguardando Android</small>
             </div>
           </article>
 
@@ -48,8 +51,8 @@ app.innerHTML = `
             <div class="meter-icon">GPU</div>
             <div class="meter-content">
               <h4>Gráficos</h4>
-              <strong id="gpu-info">--</strong>
-              <small>Dados aguardando integração</small>
+              <strong id="gpu-info">Indisponível</strong>
+              <small>Identificação não integrada</small>
             </div>
           </article>
 
@@ -57,8 +60,8 @@ app.innerHTML = `
             <div class="meter-icon">RAM</div>
             <div class="meter-content">
               <h4>Memória</h4>
-              <strong id="ram-info">--</strong>
-              <small>Dados aguardando integração</small>
+              <strong id="ram-info">Consultando...</strong>
+              <small id="ram-detail">Aguardando Android</small>
             </div>
           </article>
 
@@ -66,8 +69,8 @@ app.innerHTML = `
             <div class="meter-icon">ROM</div>
             <div class="meter-content">
               <h4>Armazenamento</h4>
-              <strong id="storage-info">--</strong>
-              <small>Dados aguardando integração</small>
+              <strong id="storage-info">Consultando...</strong>
+              <small id="storage-detail">Aguardando Android</small>
             </div>
           </article>
         </div>
@@ -76,7 +79,7 @@ app.innerHTML = `
           <div class="floating-symbol">▣</div>
           <div class="floating-description">
             <h3>Janela flutuante</h3>
-            <p>Acesse informações sobre outros aplicativos.</p>
+            <p>Integração nativa ainda pendente.</p>
           </div>
           <button id="floating-button" class="primary-button">Iniciar</button>
         </section>
@@ -97,7 +100,7 @@ app.innerHTML = `
             <span class="device-symbol green">◉</span>
             <div>
               <small>Sistema</small>
-              <strong id="system-info">Android</strong>
+              <strong id="system-info">Consultando...</strong>
             </div>
           </div>
           <div class="device-item">
@@ -119,7 +122,7 @@ app.innerHTML = `
         <div class="empty-card">
           <div class="empty-icon">▥</div>
           <h3>Gráficos de desempenho</h3>
-          <p>Os gráficos serão ativados quando a integração nativa estiver pronta.</p>
+          <p>A coleta de dados está sendo integrada. Os gráficos serão ativados em uma próxima etapa.</p>
         </div>
       </section>
 
@@ -134,7 +137,7 @@ app.innerHTML = `
             <strong>Janela flutuante</strong>
             <p>Atalho lateral sobre outros aplicativos.</p>
           </div>
-          <span class="setting-status">Integração pendente</span>
+          <span class="setting-status">Pendente</span>
         </div>
         <div class="settings-card">
           <div>
@@ -211,27 +214,78 @@ function showToast(message) {
 }
 
 document.querySelector('#floating-button').addEventListener('click', () => {
-  showToast('A janela flutuante nativa será ativada na próxima etapa.');
+  showToast('A janela flutuante ainda está em desenvolvimento.');
 });
 
-document.querySelector('#device-model').textContent =
-  navigator.userAgent.includes('Android') ? 'Android detectado' : 'Prévia no navegador';
+function formatBytes(bytes) {
+  if (!Number.isFinite(bytes) || bytes < 0) return 'Indisponível';
 
-document.querySelector('#system-info').textContent =
-  navigator.userAgent.includes('Android') ? 'Android' : 'Navegador';
-
-if ('getBattery' in navigator) {
-  navigator.getBattery().then((battery) => {
-    const updateBattery = () => {
-      document.querySelector('#battery-info').textContent =
-        `${Math.round(battery.level * 100)}%`;
-    };
-
-    updateBattery();
-    battery.addEventListener('levelchange', updateBattery);
-  }).catch(() => {
-    document.querySelector('#battery-info').textContent = 'Indisponível';
-  });
-} else {
-  document.querySelector('#battery-info').textContent = 'Integração pendente';
+  const gb = bytes / (1024 ** 3);
+  return `${gb.toFixed(2)} GB`;
 }
+
+function setText(id, value) {
+  const element = document.getElementById(id);
+  if (element) element.textContent = value;
+}
+
+async function updateHardware() {
+  try {
+    const info = await Hardware.getInfo();
+    const cpu = await Hardware.getCpuInfo();
+
+    setText('monitor-status', 'CONECTADO');
+
+    const cpuName = cpu.model && cpu.model !== 'Indisponível'
+      ? cpu.model
+      : `${info.manufacturer} ${info.model}`;
+
+    setText('cpu-info', cpuName || 'Indisponível');
+    setText('cpu-detail', `${cpu.cores || info.processors} núcleos disponíveis`);
+
+    setText(
+      'ram-info',
+      `${formatBytes(info.ramUsed)} / ${formatBytes(info.ramTotal)}`
+    );
+
+    setText(
+      'ram-detail',
+      `${formatBytes(info.ramAvailable)} disponíveis`
+    );
+
+    setText(
+      'storage-info',
+      `${formatBytes(info.storageUsed)} / ${formatBytes(info.storageTotal)}`
+    );
+
+    setText(
+      'storage-detail',
+      `${formatBytes(info.storageFree)} livres`
+    );
+
+    setText('device-model', `${info.manufacturer} ${info.model}`);
+    setText('system-info', `Android ${info.androidVersion}`);
+
+    setText(
+      'battery-info',
+      info.battery >= 0 ? `${info.battery}%` : 'Indisponível'
+    );
+
+  } catch (error) {
+    console.error('Erro ao consultar hardware:', error);
+
+    setText('monitor-status', 'ERRO DE CONEXÃO');
+    setText('cpu-info', 'Indisponível');
+    setText('cpu-detail', 'Falha na integração nativa');
+    setText('ram-info', 'Indisponível');
+    setText('ram-detail', 'Falha na leitura');
+    setText('storage-info', 'Indisponível');
+    setText('storage-detail', 'Falha na leitura');
+    setText('device-model', 'Indisponível');
+    setText('system-info', 'Indisponível');
+    setText('battery-info', 'Indisponível');
+  }
+}
+
+updateHardware();
+setInterval(updateHardware, 5000);
