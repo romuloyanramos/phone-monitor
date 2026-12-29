@@ -44,8 +44,18 @@ jobs:
       - name: Construir interface
         run: npm run build
 
-      - name: Criar projeto Android
-        run: npx cap add android
+      - name: Criar Android e integrar hardware
+        run: |
+          mkdir -p /tmp/phone-monitor-native
+          cp android/app/src/main/java/com/tom/phonemonitor/HardwarePlugin.java /tmp/phone-monitor-native/
+          cp android/app/src/main/java/com/tom/phonemonitor/MainActivity.java /tmp/phone-monitor-native/
+
+          rm -rf android
+          npx cap add android
+
+          DEST="android/app/src/main/java/com/tom/phonemonitor"
+          mkdir -p "$DEST"
+          cp /tmp/phone-monitor-native/*.java "$DEST/"
 
       - name: Gerar ícones
         run: |
