@@ -1,0 +1,272 @@
+
+:root {
+  font-family: Arial, sans-serif;
+  color: #edf4ff;
+  background: #080e18;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: #080e18;
+}
+
+button {
+  font: inherit;
+}
+
+#app {
+  max-width: 900px;
+  margin: auto;
+  padding: 24px 18px 20px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 55px;
+}
+
+h1, h2, h3, p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0;
+  font-size: 21px;
+}
+
+.eyebrow {
+  display: block;
+  color: #65b9ff;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 9px;
+}
+
+.status {
+  color: #a9b8cb;
+  font-size: 11px;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #42d99b;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+
+.welcome {
+  margin-bottom: 40px;
+}
+
+.welcome h2 {
+  font-size: clamp(32px, 8vw, 48px);
+  line-height: 1.08;
+  margin-bottom: 14px;
+}
+
+.welcome h2 span {
+  color: #65b9ff;
+}
+
+.muted {
+  color: #91a2b8;
+  line-height: 1.6;
+  font-size: 13px;
+}
+
+.section {
+  margin-bottom: 38px;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.section-heading h2,
+.section > h2 {
+  font-size: 19px;
+  margin-bottom: 0;
+}
+
+.tag {
+  color: #65b9ff;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.info-card {
+  min-width: 0;
+  padding: 17px;
+  background: #111d2d;
+  border: 1px solid #1c3047;
+  border-radius: 15px;
+}
+
+.card-icon {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  margin-bottom: 17px;
+  border-radius: 10px;
+  background: #173452;
+  color: #78c5ff;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.info-card h3 {
+  font-size: 14px;
+  margin-bottom: 9px;
+}
+
+.info-card p {
+  color: #c1d3e8;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  margin-bottom: 8px;
+}
+
+.card-note {
+  color: #73869e;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.booster {
+  padding: 21px;
+  background: linear-gradient(135deg, #122943, #101a2a);
+  border: 1px solid #24496c;
+  border-radius: 16px;
+}
+
+.booster h2 {
+  margin-bottom: 9px;
+}
+
+.booster button {
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 9px;
+  background: #65b9ff;
+  color: #071321;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.device-panel {
+  margin-top: 15px;
+  padding: 17px;
+  border-radius: 13px;
+  background: #111d2d;
+  border: 1px solid #1c3047;
+}
+
+.device-panel p {
+  color: #91a2b8;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.device-panel p:last-child {
+  margin-bottom: 0;
+}
+
+.device-panel strong {
+  color: #edf4ff;
+}
+
+footer {
+  padding: 25px 0 10px;
+  text-align: center;
+  color: #64758b;
+  font-size: 11px;
+}
+
+.edge-handle {
+  position: fixed;
+  right: 0;
+  top: 48%;
+  width: 4px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px 0 0 5px;
+  background: #65b9ff;
+  box-shadow: 0 0 12px #278fe8;
+  cursor: pointer;
+  z-index: 1000;
+}
+
+.floating-panel {
+  position: fixed;
+  z-index: 999;
+  top: 50%;
+  right: 12px;
+  width: min(280px, calc(100vw - 40px));
+  padding: 22px;
+  background: #111d2d;
+  border: 1px solid #31577b;
+  border-radius: 16px;
+  box-shadow: 0 12px 45px #0009;
+  transform: translate(120%, -50%);
+  transition: transform 0.25s ease;
+}
+
+.floating-panel.visible {
+  transform: translate(0, -50%);
+}
+
+.floating-panel p {
+  color: #91a2b8;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.close-panel {
+  float: right;
+  border: 0;
+  background: transparent;
+  color: #edf4ff;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+@media (min-width: 650px) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 380px) {
+  #app {
+    padding-left: 13px;
+    padding-right: 13px;
+  }
+
+  .info-card {
+    padding: 13px;
+  }
+}
