@@ -37,13 +37,21 @@ jobs:
           "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Instalar dependências
-        run: npm install
+        run: |
+          npm install
+          npm install --no-save @capacitor/assets
 
       - name: Construir interface
         run: npm run build
 
       - name: Criar projeto Android
         run: npx cap add android
+
+      - name: Gerar ícones
+        run: |
+          mkdir -p assets
+          cp phone-monitor-icon.png assets/icon.png
+          npx capacitor-assets generate --android --iconBackgroundColor '#080e18' --iconBackgroundColorDark '#080e18'
 
       - name: Sincronizar Capacitor
         run: npx cap sync android
@@ -57,10 +65,10 @@ jobs:
           path = Path("android/app/src/main/AndroidManifest.xml")
           content = path.read_text()
           pattern = r'<activity\b[^>]*android:name="\.MainActivity"[^>]*>'
-
           match = re.search(pattern, content)
+
           if not match:
-              raise SystemExit("MainActivity não encontrada no Manifest")
+              raise SystemExit("MainActivity não encontrada")
 
           activity = match.group(0)
           if "android:screenOrientation=" not in activity:
@@ -77,8 +85,7 @@ jobs:
           ./gradlew assembleDebug
 
       - name: Renomear instalador
-        run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk Phone-Monitor.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Phone-Monitor.apk
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
